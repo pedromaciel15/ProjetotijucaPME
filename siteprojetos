@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Status de Projetos de TI Tijuca Alimentos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* VARIÁVEIS TEMA CLARO */
+        :root {
+            --bg-body: #f4f7fb;
+            --bg-container: #ffffff;
+            --text-title: #0f172a;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --hover-bg: #f8fafc;
+            --primary: #2563eb;
+            --card-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.05);
+            
+            --c-aberto: #3b82f6;     
+            --c-execucao: #8b5cf6;   
+            --c-monitor: #f59e0b;    
+            --c-entregue: #10b981;   
+            --c-parado: #ef4444;     
+            
+            --bg-aberto: #eff6ff;
+            --bg-execucao: #f5f3ff;
+            --bg-monitor: #fff7ed;
+            --bg-entregue: #f0fdf4;
+            --bg-parado: #fef2f2;
+            
+            --tooltip-bg: #1e293b;
+            --tooltip-txt: #ffffff;
+        }
+
+        /* VARIÁVEIS TEMA ESCURO */
+        body.dark-mode {
+            --bg-body: #0f172a;
+            --bg-container: #1e293b;
+            --text-title: #f8fafc;
+            --text-main: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --hover-bg: #273549;
+            --card-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.4);
+            
+            --bg-aberto: #1e3a8a;
+            --bg-execucao: #4c1d95;
+            --bg-monitor: #7c2d12;
+            --bg-entregue: #14532d;
+            --bg-parado: #7f1d1d;
+            
+            --tooltip-bg: #f8fafc;
+            --tooltip-txt: #0f172a;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-main); margin: 0; transition: 0.3s ease; }
+        h1, h2, h3, .label, .value { font-family: 'Poppins', sans-serif; color: var(--text-title); }
+
+        /* TELA DE LOGIN MANUAL */
+        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-body); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; }
+        .login-box { background: var(--bg-container); padding: 40px; border-radius: 16px; box-shadow: var(--card-shadow); text-align: center; max-width: 400px; width: 100%; }
+        
+        .login-field {
+            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-body); color: var(--text-title); font-family: 'Inter', sans-serif; outline: none; box-sizing: border-box;
+        }
+        .login-field:focus { border-color: var(--primary); }
+        .login-btn-submit {
+            width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px;
+            font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: 0.2s;
+        }
+        .login-btn-submit:hover { filter: brightness(1.1); }
+
+        /* DASHBOARD */
+        #dashboard { display: none; padding: 25px; }
+        .container { max-width: 1600px; margin: 0 auto; background: var(--bg-container); padding: 30px; border-radius: 16px; box-shadow: var(--card-shadow); }
+
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        .header-title { font-size: 1.6rem; margin: 0; color: var(--text-title); }
+        
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .welcome-message { font-size: 0.95rem; font-weight: 600; color: var(--text-title); display: flex; align-items: center; gap: 8px; margin-right: 10px; text-transform: capitalize; }
+        .welcome-message i { color: var(--text-muted); font-size: 1.2rem; }
+
+        .theme-toggle, .logout-btn {
+            background: none; color: var(--text-main); padding: 8px 15px; border-radius: 30px; cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 8px; transition: 0.2s; font-family: 'Inter', sans-serif; font-weight: 500; border: 1px solid var(--border);
+        }
+        .theme-toggle:hover { background: var(--hover-bg); border-color: var(--primary); color: var(--primary); }
+        .logout-btn { border-color: #ef4444; color: #ef4444; }
+        .logout-btn:hover { background: #fef2f2; }
+        body.dark-mode .logout-btn:hover { background: #7f1d1d; color: #ffffff; }
+
+        /* ABAS E FILTROS */
+        .controls-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        
+        .view-tabs { display: flex; background: var(--bg-body); border-radius: 8px; padding: 4px; border: 1px solid var(--border); }
+        .view-tab { 
+            padding: 8px 20px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; 
+            font-family: 'Inter', sans-serif; font-size: 0.9rem; border-radius: 6px; cursor: pointer; transition: 0.2s;
+        }
+        .view-tab.active { background: var(--bg-container); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .filters-area { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .search-input, .filter-select {
+            padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border);
+            font-size: 0.85rem; font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-title); outline: none;
+        }
+        .search-input { width: 220px; }
+        .search-input:focus, .filter-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .group-by-wrapper { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-title); background: var(--bg-body); padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); }
+        .checkbox-wrapper { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 500; color: var(--text-main); user-select: none; cursor: pointer; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-body); white-space: nowrap; }
+        .checkbox-wrapper input { cursor: pointer; width: 14px; height: 14px; margin: 0; }
+
+        /* CARDS RESUMO */
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; padding-bottom: 25px; border-bottom: 1px solid var(--border); }
+        .summary-card { background: var(--bg-container); border: 1px solid var(--border); padding: 12px 15px; border-radius: 10px; display: flex; flex-direction: column; box-shadow: var(--card-shadow); border-top-width: 4px; transition: 0.2s; text-align: center; position: relative; cursor: help; }
+        .summary-card:hover { transform: translateY(-3px); }
+        .summary-card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 5px;}
+        .summary-card .value { font-size: 1.8rem; line-height: 1.1; }
+        
+        .summary-card::after { content: attr(data-tooltip); position: absolute; bottom: 95%; left: 50%; transform: translateX(-50%); background: var(--tooltip-bg); color: var(--tooltip-txt); padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transition: 0.2s ease-out; pointer-events: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10; }
+        .summary-card:hover::after { opacity: 1; visibility: visible; bottom: 105%; }
+        
+        .card-aberto { border-top-color: var(--c-aberto); background-color: var(--bg-aberto); color: var(--c-aberto); }
+        .card-execucao { border-top-color: var(--c-execucao); background-color: var(--bg-execucao); color: var(--c-execucao); }
+        .card-monitor { border-top-color: var(--c-monitor); background-color: var(--bg-monitor); color: var(--c-monitor); }
+        .card-entregue { border-top-color: var(--c-entregue); background-color: var(--bg-entregue); color: var(--c-entregue); }
+        .card-parado { border-top-color: var(--c-parado); background-color: var(--bg-parado); color: var(--c-parado); }
+
+        /* TABELA LISTA */
+        .status-group { margin-bottom: 15px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .group-header { background-color: var(--hover-bg); padding: 14px 20px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.95rem; user-select: none; color: var(--text-title); }
+        .group-header i { margin-right: 12px; color: var(--text-muted); transition: 0.3s; }
+        .group-header.collapsed i { transform: rotate(-90deg); }
+        .status-indicator { width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; }
+        .group-count { margin-left: 10px; color: var(--text-muted); font-size: 0.85rem; font-weight: 400; }
+        .table-container { overflow-x: auto; background: var(--bg-container); }
+        .table-container.collapsed { display: none; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle;}
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; background: var(--bg-container); }
+        tr:hover { background-color: var(--hover-bg); }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; text-align: center; }
+        .btn-link { color: var(--primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-link:hover { text-decoration: underline; }
+        .pagination { display: flex; justify-content: flex-end; padding: 12px 15px; gap: 10px; align-items: center; background: var(--bg-container); border-top: 1px solid var(--border); }
+        .btn-page { padding: 5px 10px; border: 1px solid var(--border); background: var(--bg-body); color: var(--text-main); border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.8rem;}
+        .btn-page:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); }
+        .btn-page:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* VIEW ROADMAP */
+        #view-roadmap { display: none; }
+        .roadmap-wrapper { overflow-x: auto; background: var(--bg-container); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--card-shadow); }
+        .roadmap-gantt { min-width: 1000px; display: flex; flex-direction: column; }
+        .rm-header-row { display: flex; border-bottom: 2px solid var(--border); background: var(--hover-bg); }
+        .rm-sidebar-header { width: 300px; flex-shrink: 0; padding: 15px; font-weight: 600; color: var(--text-title); font-size: 0.9rem; border-right: 1px solid var(--border); }
+        .rm-timeline-header { flex-grow: 1; display: flex; }
+        .rm-month-col { flex: 1; text-align: center; padding: 15px 0; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); border-left: 1px dashed var(--border); }
+        
+        .rm-team-group { border-bottom: 1px solid var(--border); }
+        .rm-team-title { padding: 10px 15px; font-weight: 700; color: var(--primary); background: var(--bg-body); font-size: 0.9rem; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
+        .rm-project-row { display: flex; position: relative; border-bottom: 1px dashed var(--border); transition: 0.2s; height: 42px; align-items: center; }
+        .rm-project-row:hover { background: var(--hover-bg); }
+        .rm-project-row:last-child { border-bottom: none; }
+        .rm-sidebar { width: 300px; flex-shrink: 0; padding: 0 15px; font-size: 0.85rem; font-weight: 700; color: var(--text-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--border); }
+        
+        .rm-timeline { flex-grow: 1; position: relative; background: rgba(0,0,0,0.01); display: flex; height: 100%; }
+        .rm-grid-line { flex: 1; border-left: 1px dashed var(--border); height: 100%; }
+        
+        .rm-bar { 
+            position: absolute; top: 9px; height: 24px; border-radius: 4px; display: flex; align-items: center; 
+            padding: 0 12px; font-size: 0.75rem; color: white; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; transition: 0.2s;
+        }
+        .rm-bar:hover { filter: brightness(1.15); box-shadow: 0 4px 8px rgba(0,0,0,0.25); }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="margin-top:0;">Portal de Projetos TI</h2>
+            <p>Acesso exclusivo Tijuca Alimentos</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 25px; text-align: left;">
+                <input type="email" id="login-email" class="login-field" placeholder="E-mail corporativo">
+                <input type="password" id="login-password" class="login-field" placeholder="Sua Senha do Painel">
+                <button onclick="fazerLoginManual()" class="login-btn-submit">Entrar no Sistema</button>
+            </div>
+            
+            <div id="login-error" class="error-msg" style="color:red; margin-top:15px; display:none; font-weight:600;">E-mail ou senha inválidos.</div>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="container">
+            <div class="header-top">
+                <h1 class="header-title">Relatório de Status de Projetos de TI Tijuca Alimentos</h1>
+                
+                <div class="header-actions">
+                    <div id="welcome-msg" class="welcome-message"></div>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-sun" id="theme-icon"></i> <span id="theme-text">Modo Claro</span>
+                    </button>
+                    <button class="logout-btn" onclick="fazerLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+
+            <div class="controls-row">
+                <div class="view-tabs">
+                    <button class="view-tab active" id="tab-lista" onclick="switchView('lista')"><i class="fas fa-list"></i> Visão Lista</button>
+                    <button class="view-tab" id="tab-roadmap" onclick="switchView('roadmap')"><i class="fas fa-stream"></i> Visão Roadmap</button>
+                </div>
+
+                <div class="filters-area">
+                    <div class="group-by-wrapper" id="agrupamento-wrapper">
+                        Agrupar por:
+                        <select id="group-by" class="filter-select" style="border: none; padding: 4px 6px; font-weight: 600; cursor: pointer;">
+                            <option value="status">Status</option>
+                            <option value="time">Time</option>
+                            <option value="setor">Setor</option>
+                        </select>
+                    </div>
+
+                    <input type="text" id="search" class="search-input" placeholder="Pesquisar projetos...">
+                    <select id="filter-tipo" class="filter-select"><option value="">Todos os Tipos</option></select>
+                    <select id="filter-setor" class="filter-select"><option value="">Todos os Setores</option></select>
+                    <select id="filter-time" class="filter-select"><option value="">Todos os Times</option></select>
+                    
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" id="hide-seguranca" checked>
+                        Sem Seg. Patrimonial
+                    </label>
+                </div>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card card-aberto" data-tooltip="Inclui: Não Iniciado, Backlog">
+                    <span class="label">Em Aberto</span><span class="value" id="count-aberto">0</span>
+                </div>
+                <div class="summary-card card-execucao" data-tooltip="Inclui: Planejamento, Em Execução">
+                    <span class="label">Em Execução</span><span class="value" id="count-execucao">0</span>
+                </div>
+                <div class="summary-card card-monitor" data-tooltip="Inclui: Homologação">
+                    <span class="label">Em Monitoramento</span><span class="value" id="count-monitor">0</span>
+                </div>
+                <div class="summary-card card-entregue" data-tooltip="Inclui: Concluído, Fechado">
+                    <span class="label">Entregues</span><span class="value" id="count-entregue">0</span>
+                </div>
+                <div class="summary-card card-parado" data-tooltip="Inclui: Bloqueados, Dispriorizados, Cancelados">
+                    <span class="label">Parados / Outros</span><span class="value" id="count-parado">0</span>
+                </div>
+            </div>
+
+            <div id="view-lista">
+                <div id="list-view"><p class="status-message" style="text-align: center;">Carregando painel...</p></div>
+            </div>
+
+            <div id="view-roadmap">
+                <div id="roadmap-view"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const sheetId = '1uENCf1HCDEkke0Kdtpgo5lM1h03SluZK-mmwDJmN_9M';
+        const apiKey = 'AIzaSyDU1_YxLw52qzz9B78ac4Bzs38Md50M-Xk'; 
+        const sheetName = 'Projetos';
+        
+        let rawData = [], headers = [], colunasChave = {};
+        let usuarioAtual = { email: "", name: "", setoresPermitidos: ["todos"] };
+        const coresTags = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6'];
+        let mapaCores = {};
+        
+        const colunasOcultas = ['id do projeto', 'tipo de tarefa', 'prioridade', 'nome da lista', 'nome do space', 'objetivo', 'dono do objetivo'];
+        const itensPorPagina = 10;
+        let paginaAtualPorGrupo = {};
+        let currentView = 'lista';
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun'; text.innerText = 'Modo Claro';
+            } else {
+                icon.className = 'fas fa-moon'; text.innerText = 'Modo Escuro';
+            }
+        }
+
+        function fazerLogout() {
+            location.reload(); // Recarrega limpando os dados salvos em memória
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('tab-lista').classList.toggle('active', view === 'lista');
+            document.getElementById('tab-roadmap').classList.toggle('active', view === 'roadmap');
+            
+            document.getElementById('view-lista').style.display = view === 'lista' ? 'block' : 'none';
+            document.getElementById('view-roadmap').style.display = view === 'roadmap' ? 'block' : 'none';
+            document.getElementById('agrupamento-wrapper').style.display = view === 'roadmap' ? 'none' : 'flex';
+            
+            aplicarFiltros(); 
+        }
+
+        window.onload = function () {
+            // O dashboard inicia travado na tela de login por padrão.
+            // Para testes locais rápidos:
+            if (window.location.protocol === 'file:') {
+                console.log("Sistema rodando em ambiente local.");
+            }
+        };
+
+        // --- SISTEMA NOVO: LOGIN VIA EMAIL E SENHA DA PLANILHA ---
+        async function fazerLoginManual() {
+            const emailInput = document.getElementById('login-email').value.trim().toLowerCase();
+            const senhaInput = document.getElementById('login-password').value;
+            const errorDiv = document.getElementById('login-error');
+            errorDiv.style.display = 'none';
+
+            if (!emailInput || !senhaInput) {
+                errorDiv.innerText = "Por favor, preencha todos os campos.";
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Solicita as colunas A, B e C (E-mail, Setores e Senha) da aba Usuarios
+                const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Usuarios!A:C?key=${apiKey}`);
+                const data = await res.json();
+                
+                if (!data.values) throw new Error("Base de usuários vazia ou ilegível.");
+
+                // Procura a linha que possua combinação exata de Email (A) e Senha (C)
+                const userRow = data.values.find(row => 
+                    row[0] && row[0].toLowerCase() === emailInput && 
+                    row[2] && row[2] === senhaInput
+                );
+
+                if (userRow) {
+                    usuarioAtual.email = userRow[0];
+                    // Formata um nome visual amigável a partir do e-mail
+                    let nomeLimpo = userRow[0].split('@')[0].replace('.', ' ');
+                    usuarioAtual.name = nomeLimpo.replace(/(^\w|\s\w)/g, m => m.toUpperCase());
+
+                    usuarioAtual.setoresPermitidos = userRow[1] ? userRow[1].toLowerCase().split(',').map(s=>s.trim()) : ["todos"];
+                    
+                    document.getElementById('welcome-msg').innerHTML = `<i class="fas fa-user-circle"></i> ${usuarioAtual.name}`;
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    iniciarDashboard();
+                } else {
+                    errorDiv.innerText = "E-mail ou senha incorretos.";
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errorDiv.innerText = "Erro ao validar credenciais. Verifique o compartilhamento da planilha.";
+                errorDiv.style.display = 'block';
+                console.error(err);
+            }
+        }
+
+        async function iniciarDashboard() {
+            try {
+                const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${sheetName}!A:Z?key=${apiKey}`);
+                const data = await res.json();
+                
+                if(data.error) throw new Error(data.error.message);
+
+                headers = data.values[0];
+                
+                colunasChave.status = headers.find(h => h.toLowerCase().includes("status")) || headers[1];
+                colunasChave.tipo = headers.find(h => h.toLowerCase().includes("tipo")) || headers[2];
+                colunasChave.time = headers.find(h => h.toLowerCase().includes("time") || h.toLowerCase().includes("responsável")) || headers[3];
+                colunasChave.setor = headers.find(h => h.toLowerCase().includes("setor")) || headers[4];
+                colunasChave.gut = headers.find(h => h.toLowerCase().includes("prioridade"));
+                colunasChave.progresso = headers.find(h => h.toLowerCase().includes("progresso"));
+                
+                colunasChave.inicioPlan = headers.find(h => h.toLowerCase().includes("início plan") || h.toLowerCase().includes("inicio plan")) || headers.find(h => h.toLowerCase().includes("início") || h.toLowerCase().includes("inicio"));
+                colunasChave.fimPlan = headers.find(h => h.toLowerCase().includes("fim plan") || h.toLowerCase().includes("data fim"));
+                colunasChave.fechamento = headers.find(h => h.toLowerCase().includes("fechamento") || h.toLowerCase().includes("fim real")); 
+                colunasChave.url = headers.find(h => h.toLowerCase().includes("clickup") || h.toLowerCase().includes("url"));
+
+                let todosOsProjetos = data.values.slice(1).map(row => {
+                    let obj = {}; headers.forEach((h, i) => obj[h] = row[i] || ""); return obj;
+                });
+
+                if (!usuarioAtual.setoresPermitidos.includes("todos")) {
+                    rawData = todosOsProjetos.filter(p => usuarioAtual.setoresPermitidos.includes((p[colunasChave.setor] || "").toLowerCase()));
+                } else rawData = todosOsProjetos;
+
+                preencherFiltros();
+            } catch (err) {
+                document.getElementById('list-view').innerHTML = `<p class="status-message" style="text-align: center; color: red;">Erro na comunicação com a base de dados.</p>`;
+            }
+        }
+
+        function preencherFiltros() {
+            const selects = { tipo: document.getElementById('filter-tipo'), time: document.getElementById('filter-time'), setor: document.getElementById('filter-setor') };
+            const getUnicos = (chave) => chave ? [...new Set(rawData.map(p => p[chave]).filter(Boolean))].sort() : [];
+
+            if(colunasChave.tipo) getUnicos(colunasChave.tipo).forEach(v => selects.tipo.innerHTML += `<option value="${v}">${v}</option>`);
+            if(colunasChave.time) getUnicos(colunasChave.time).forEach(v => selects.time.innerHTML += `<option value="${v}">${v}</option>`);
+            if(colunasChave.setor) getUnicos(colunasChave.setor).forEach(v => selects.setor.innerHTML += `<option value="${v}">${v}</option>`);
+
+            if (colunasChave.tipo && getUnicos(colunasChave.tipo).some(t => t.toLowerCase().includes("projeto"))) {
+                selects.tipo.value = getUnicos(colunasChave.tipo).find(t => t.toLowerCase().includes("projeto"));
+            }
+            
+            document.getElementById('group-by').addEventListener('change', aplicarFiltros);
+            document.getElementById('hide-seguranca').addEventListener('change', aplicarFiltros);
+            ['search', 'filter-tipo', 'filter-time', 'filter-setor'].forEach(id => document.getElementById(id).addEventListener('change', aplicarFiltros));
+            document.getElementById('search').addEventListener('input', aplicarFiltros);
+            
+            aplicarFiltros(); 
+        }
+
+        function aplicarFiltros() {
+            const termo = document.getElementById('search').value.toLowerCase();
+            const ft = document.getElementById('filter-tipo').value;
+            const fti = document.getElementById('filter-time').value;
+            const fs = document.getElementById('filter-setor').value;
+            const esconderSeguranca = document.getElementById('hide-seguranca').checked;
+
+            const filtrados = rawData.filter(p => {
+                const valorTime = (p[colunasChave.time] || "").toString();
+                if (esconderSeguranca && valorTime.toLowerCase().includes("segurança patrimonial")) return false;
+
+                return (ft === "" || !colunasChave.tipo || p[colunasChave.tipo] === ft) &&
+                       (fti === "" || !colunasChave.time || p[colunasChave.time] === fti) &&
+                       (fs === "" || !colunasChave.setor || p[colunasChave.setor] === fs) &&
+                       Object.values(p).some(val => val.toString().toLowerCase().includes(termo));
+            });
+            
+            if (colunasChave.gut) {
+                filtrados.sort((a, b) => (parseInt(b[colunasChave.gut]) || 0) - (parseInt(a[colunasChave.gut]) || 0));
+            }
+
+            atualizarMetricas(filtrados);
+            window.projetosFiltradosGlobais = filtrados; 
+            
+            if (currentView === 'lista') {
+                paginaAtualPorGrupo = {};
+                renderizarLista(filtrados);
+            } else {
+                renderizarRoadmap(filtrados);
+            }
+        }
+
+        function atualizarMetricas(projetos) {
+            let m = { aberto: 0, execucao: 0, monitor: 0, entregue: 0, parado: 0 };
+
+            projetos.forEach(p => {
+                const s = (p[colunasChave.status] || "").toLowerCase();
+                if (s.includes('não iniciado') || s.includes('backlog')) m.aberto++;
+                else if (s.includes('planejamento') || s.includes('execução') || s.includes('execucao')) m.execucao++;
+                else if (s.includes('homologação') || s.includes('homologacao')) m.monitor++;
+                else if (s.includes('concluído') || s.includes('concluido') || s.includes('fechado')) m.entregue++;
+                else m.parado++; 
+            });
+            document.getElementById('count-aberto').innerText = m.aberto; document.getElementById('count-execucao').innerText = m.execucao;
+            document.getElementById('count-monitor').innerText = m.monitor; document.getElementById('count-entregue').innerText = m.entregue;
+            document.getElementById('count-parado').innerText = m.parado;
+        }
+
+        function renderizarLista(projetos) {
+            const listView = document.getElementById('list-view');
+            listView.innerHTML = "";
+            if (projetos.length === 0) return listView.innerHTML = '<p class="status-message" style="text-align: center;">Nenhum projeto encontrado.</p>';
+
+            const tipoAgrupamento = document.getElementById('group-by').value;
+            let chaveAgrupamento = colunasChave.status;
+            
+            if (tipoAgrupamento === 'time') chaveAgrupamento = colunasChave.time;
+            if (tipoAgrupamento === 'setor') chaveAgrupamento = colunasChave.setor;
+
+            const grupos = {};
+            projetos.forEach(p => {
+                const valorGrupo = p[chaveAgrupamento] || "Não Informado";
+                if (!grupos[valorGrupo]) grupos[valorGrupo] = [];
+                grupos[valorGrupo].push(p);
+            });
+
+            let colunasExibidas = headers.filter(h => !colunasOcultas.some(oculta => h.toLowerCase().includes(oculta)) && h !== chaveAgrupamento);
+            
+            if (colunasChave.fechamento && colunasChave.time) {
+                const idxFech = colunasExibidas.indexOf(colunasChave.fechamento);
+                if (idxFech !== -1) {
+                    colunasExibidas.splice(idxFech, 1);
+                    const idxTime = colunasExibidas.indexOf(colunasChave.time);
+                    colunasExibidas.splice(idxTime !== -1 ? idxTime : 1, 0, colunasChave.fechamento);
+                }
+            }
+
+            if(colunasChave.url) {
+                const idxUrl = colunasExibidas.indexOf(colunasChave.url);
+                if(idxUrl !== -1) { colunasExibidas.splice(idxUrl, 1); colunasExibidas.push(colunasChave.url); }
+            }
+
+            Object.keys(grupos).sort().forEach(nomeGrupo => {
+                if(!paginaAtualPorGrupo[nomeGrupo]) paginaAtualPorGrupo[nomeGrupo] = 1;
+                const paginaAtual = paginaAtualPorGrupo[nomeGrupo];
+                
+                const itensTotais = grupos[nomeGrupo];
+                const inicioIndex = (paginaAtual - 1) * itensPorPagina;
+                const itensPaginados = itensTotais.slice(inicioIndex, inicioIndex + itensPorPagina);
+                const totalPaginas = Math.ceil(itensTotais.length / itensPorPagina);
+
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'status-group';
+                
+                const statusColor = coresTags[nomeGrupo.length % coresTags.length];
+                const safeStatusId = nomeGrupo.replace(/[^a-zA-Z0-9]/g, '');
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'group-header collapsed'; 
+                headerDiv.innerHTML = `<i class="fas fa-chevron-down"></i><div class="status-indicator" style="background-color: ${statusColor}"></div>${nomeGrupo} <span class="group-count">(${itensTotais.length} itens)</span>`;
+
+                const tableContainer = document.createElement('div');
+                tableContainer.className = 'table-container collapsed';
+                tableContainer.id = `table-${safeStatusId}`;
+                
+                let theadHTML = `<thead><tr>`;
+                colunasExibidas.forEach(h => theadHTML += `<th>${h}</th>`);
+                theadHTML += `</tr></thead><tbody>`;
+
+                itensPaginados.forEach(row => {
+                    theadHTML += `<tr>`;
+                    colunasExibidas.forEach((h, index) => {
+                        let valor = row[h] || "-";
+                        
+                        if (h === colunasChave.url) {
+                            theadHTML += valor !== "-" ? `<td><a href="${valor}" target="_blank" class="btn-link"><i class="fas fa-external-link-alt"></i> Acessar</a></td>` : `<td>-</td>`;
+                        } else if (h === colunasChave.progresso) {
+                            theadHTML += `<td style="font-weight:700;">${valor}</td>`;
+                        } else if (index === 0) {
+                            theadHTML += `<td style="font-weight:700; color: var(--text-title);">${valor}</td>`;
+                        } else if (h === colunasChave.time || h === colunasChave.tipo || h.toLowerCase().includes('setor') || h === colunasChave.status) {
+                            if(!mapaCores[valor]) mapaCores[valor] = coresTags[Object.keys(mapaCores).length % coresTags.length];
+                            theadHTML += valor !== "-" ? `<td><span class="badge" style="background-color: ${mapaCores[valor]}">${valor}</span></td>` : `<td>-</td>`;
+                        } else {
+                            theadHTML += `<td>${valor}</td>`;
+                        }
+                    });
+                    theadHTML += `</tr>`;
+                });
+
+                let paginacaoHTML = '';
+                if(totalPaginas > 1) {
+                    paginacaoHTML = `
+                        <div class="pagination">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); margin-right:auto;">Página ${paginaAtual} de ${totalPaginas}</span>
+                            <button class="btn-page" onclick="mudarPagina('${nomeGrupo}', -1)" ${paginaAtual === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i> Anterior</button>
+                            <button class="btn-page" onclick="mudarPagina('${nomeGrupo}', 1)" ${paginaAtual === totalPaginas ? 'disabled' : ''}>Próxima <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    `;
+                }
+
+                tableContainer.innerHTML = `<table>${theadHTML}</tbody></table> ${paginacaoHTML}`;
+
+                headerDiv.addEventListener('click', () => {
+                    headerDiv.classList.toggle('collapsed');
+                    tableContainer.classList.toggle('collapsed');
+                });
+
+                groupDiv.appendChild(headerDiv);
+                groupDiv.appendChild(tableContainer);
+                listView.appendChild(groupDiv);
+            });
+        }
+
+        window.mudarPagina = function(nomeGrupo, direcao) {
+            paginaAtualPorGrupo[nomeGrupo] += direcao;
+            renderizarLista(window.projetosFiltradosGlobais);
+            setTimeout(() => {
+                const safeStatusId = nomeGrupo.replace(/[^a-zA-Z0-9]/g, '');
+                const tabela = document.getElementById(`table-${safeStatusId}`);
+                if(tabela) { tabela.classList.remove('collapsed'); tabela.previousElementSibling.classList.remove('collapsed'); }
+            }, 50);
+        }
+
+        function parseDate(str) {
+            if(!str) return null;
+            let s = str.trim().split(' ')[0]; 
+            let parts = s.split('/');
+            if(parts.length === 3) return new Date(parts[2], parts[1]-1, parts[0]);
+            parts = s.split('-');
+            if(parts.length === 3) {
+                if(parts[0].length === 4) return new Date(parts[0], parts[1]-1, parts[2]); 
+                return new Date(parts[2], parts[1]-1, parts[0]); 
+            }
+            return null;
+        }
+
+        function getShortName(fullName) {
+            if(!fullName) return "Sem Nome";
+            const parts = fullName.split('-');
+            return parts[0].trim().length > 0 ? parts[0].trim() : fullName.substring(0, 25) + "...";
+        }
+
+        function renderizarRoadmap(projetos) {
+            const rView = document.getElementById('roadmap-view');
+            rView.innerHTML = "";
+
+            const statusPermitidos = ['backlog', 'planejamento', 'execução', 'execucao', 'homologação', 'homologacao'];
+            const pRoadmap = projetos.filter(p => {
+                const s = (p[colunasChave.status] || "").toLowerCase();
+                return statusPermitidos.some(sp => s.includes(sp));
+            });
+
+            if(pRoadmap.length === 0) return rView.innerHTML = '<p class="status-message" style="text-align:center;">Nenhum projeto ativo nos status do Roadmap.</p>';
+
+            let anoFoco = new Date().getFullYear(); 
+            const pComDatas = [];
+
+            pRoadmap.forEach(p => {
+                let start = parseDate(p[colunasChave.inicioPlan]);
+                let end = parseDate(p[colunasChave.fimPlan]);
+                
+                if(start && !end) { end = new Date(start); end.setMonth(end.getMonth() + 1); }
+                if(!start && end) { start = new Date(end); start.setMonth(start.getMonth() - 1); }
+                
+                if(start && end) {
+                    anoFoco = start.getFullYear(); 
+                    p.dtStart = start; p.dtEnd = end;
+                    pComDatas.push(p);
+                }
+            });
+
+            if(pComDatas.length === 0) return rView.innerHTML = '<p class="status-message" style="text-align:center;">Nenhum projeto possui cronograma preenchido para o Roadmap.</p>';
+
+            const minDate = new Date(anoFoco, 0, 1);
+            const maxDate = new Date(anoFoco, 11, 31, 23, 59, 59);
+            const totalMs = maxDate - minDate;
+
+            let monthsHTML = "";
+            let gridLinesHTML = "";
+            const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            
+            mesesNomes.forEach(m => {
+                monthsHTML += `<div class="rm-month-col">${m} / ${anoFoco.toString().substring(2)}</div>`;
+                gridLinesHTML += `<div class="rm-grid-line"></div>`;
+            });
+
+            let html = `
+                <div class="roadmap-wrapper">
+                    <div class="roadmap-gantt">
+                        <div class="rm-header-row">
+                            <div class="rm-sidebar-header">Projetos por Time</div>
+                            <div class="rm-timeline-header">${monthsHTML}</div>
+                        </div>
+            `;
+
+            const gruposTime = {};
+            pComDatas.forEach(p => {
+                const t = p[colunasChave.time] || "Sem Time";
+                if(!gruposTime[t]) gruposTime[t] = [];
+                gruposTime[t].push(p);
+            });
+
+            Object.keys(gruposTime).sort().forEach(time => {
+                const corTime = mapaCores[time] || coresTags[time.length % coresTags.length];
+                mapaCores[time] = corTime; 
+
+                html += `
+                    <div class="rm-team-group">
+                        <div class="rm-team-title" style="color: ${corTime}">${time}</div>
+                `;
+
+                gruposTime[time].forEach(proj => {
+                    let dStart = proj.dtStart < minDate ? minDate : proj.dtStart;
+                    let dEnd = proj.dtEnd > maxDate ? maxDate : proj.dtEnd;
+                    
+                    if (dStart <= maxDate && dEnd >= minDate) {
+                        const pctLeft = ((dStart - minDate) / totalMs) * 100;
+                        const pctWidth = ((dEnd - dStart) / totalMs) * 100;
+                        
+                        // PUXA DIRETO O NOME DO PROJETO DA COLUNA B (Índice 1 dos headers)
+                        const nomeCompletoProjeto = proj[headers[1]] || "Projeto Sem Nome";
+                        const nomeCurto = getShortName(nomeCompletoProjeto); 
+                        const titleFull = `${nomeCompletoProjeto}\nInício: ${proj[colunasChave.inicioPlan]}\nFim: ${proj[colunasChave.fimPlan]}`;
+
+                        html += `
+                            <div class="rm-project-row">
+                                <div class="rm-sidebar" title="${nomeCompletoProjeto}">${nomeCompletoProjeto}</div>
+                                <div class="rm-timeline">
+                                    ${gridLinesHTML}
+                                    <div class="rm-bar" title="${titleFull}" style="left: ${pctLeft}%; width: ${pctWidth}%; background-color: ${corTime};">
+                                        ${nomeCurto}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                html += `</div>`;
+            });
+
+            html += `</div></div>`;
+            rView.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
